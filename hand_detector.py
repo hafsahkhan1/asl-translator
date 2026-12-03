@@ -76,9 +76,21 @@ def landmarks_to_bbox(lms, width, height, pad=0.25):
     return x1, y1, x2, y2
 
 
-def crop_hand(image, hand):
-    """Crop the hand from an image (numpy array) using its bounding box."""
-    x1, y1, x2, y2 = hand.bbox
+def crop_hand(image, hand, pad=0.25):
+    """Square crop around the landmarks. Pads the image instead of clamping,
+    so every crop is square and has the same relative padding."""
+    h, w = image.shape[:2]
+    xs = [p[0] * w for p in hand.landmarks]
+    ys = [p[1] * h for p in hand.landmarks]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    side = int(round(max(max(xs) - min(xs), max(ys) - min(ys)) * (1 + 2 * pad)))
+    x1, y1 = int(round(cx - side / 2)), int(round(cy - side / 2))
+    x2, y2 = x1 + side, y1 + side
+    top, left = max(0, -y1), max(0, -x1)
+    bottom, right = max(0, y2 - h), max(0, x2 - w)
+    if top or left or bottom or right:
+        image = cv2.copyMakeBorder(image, top, bottom, left, right, cv2.BORDER_REPLICATE)
+        x1, x2, y1, y2 = x1 + left, x2 + left, y1 + top, y2 + top
     return image[y1:y2, x1:x2]
 
 

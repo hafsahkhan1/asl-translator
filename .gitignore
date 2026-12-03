@@ -7,7 +7,7 @@ hand_landmarker.task
 # Data and outputs: too big for GitHub, share through Google Drive
 *.csv
 *_missed.txt
-crops/
+crops*/
 test_data/
 asl_alphabet_*/
 
